@@ -1,0 +1,63 @@
+name: Build iPhone app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Arrange files
+        run: |
+          mkdir -p assets www
+          for f in icon-only.png splash.png splash-dark.png; do [ -f "$f" ] && mv "$f" assets/ || true; done
+          [ -f offline.html ] && mv offline.html www/index.html || true
+          ls assets www
+
+      - name: Install packages
+        run: npm install --no-audit --no-fund
+
+      - name: Create the iOS project
+        run: npx cap add ios
+
+      - name: App icon and splash screen
+        run: npx @capacitor/assets generate --ios --iconBackgroundColor '#14171a' --splashBackgroundColor '#14171a'
+
+      - name: Copy settings and plugins
+        run: npx cap sync ios
+
+      - name: Portrait only, build number
+        run: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" $PL
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $PL
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" $PL || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${GITHUB_RUN_NUMBER}" $PL
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package .ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app out/Payload/
+          cd out && zip -qry CineStories.ipa Payload && ls -lh CineStories.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineStories-iPhone-app
+          path: out/CineStories.ipa
+          retention-days: 30

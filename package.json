@@ -1,0 +1,20 @@
+{
+  "name": "cinestories-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cine Stories iPhone app (Capacitor). Loads the live web app from Firebase Hosting.",
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

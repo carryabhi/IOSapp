@@ -1,0 +1,15 @@
+{
+  "appId": "com.cinestoriesbyrahul.app",
+  "appName": "Cine Stories",
+  "webDir": "www",
+  "server": {
+    "url": "https://carry-b98dd.web.app/?source=ios",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f4f2",
+    "allowsLinkPreview": false,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
